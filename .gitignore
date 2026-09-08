@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+# Cognee local stores / caches
+.cognee_system/
+.data_storage/
+.artifacts/
+cognee_db*
+*.lance/
+*.kuzu
+.venv/
+venv/
+.DS_Store

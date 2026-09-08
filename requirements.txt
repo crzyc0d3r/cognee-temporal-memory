@@ -1,0 +1,5 @@
+# Memory engine (vector + graph + relational stores are bundled: LanceDB, Kuzu, SQLite by default)
+cognee>=1.0
+python-dotenv>=1.0
+# tests / dry run only need the standard library + pytest
+pytest>=7.0
