@@ -1,9 +1,6 @@
-# cognee-temporal-memory
+# Temporal memory with Cognee
 
-Why similarity isn't memory — demonstrated with [Cognee](https://github.com/topoteretes/cognee),
-an open-source memory engine that combines a vector store, a knowledge graph
-and a relational store behind four calls: `add()`, `cognify()`, `memify()`,
-`search()`.
+Test how [Cognee](https://github.com/topoteretes/cognee) answers questions when a person’s preferences change. The example uses `add()`, `cognify()`, `memify()` and `search()` to compare retrieval across a vector store, knowledge graph and relational store.
 
 A user talks to an assistant over three weeks. Week 1: *"I love steak, Prime &
 Ember is my Friday steakhouse."* Week 2: *"My doctor says cut down on red
@@ -56,36 +53,15 @@ than blurring into one embedding.
 
 | File | Responsibility |
 | --- | --- |
-| `scenario.py` | The data: three dated `Session`s rendered as documents, four `Query`s with expected/rejected terms and the reason each one matters, `check_answer()` for scoring free-text answers. |
-| `memory_demo.py` | The Cognee pipeline (`add → cognify → memify → search`) and the three-way comparison with a PASS/FAIL scorecard. `--dry-run` prints documents, plan and queries without importing Cognee. |
-| `inspect_graph.py` | Reads the graph back through Cognee's graph engine and prints matching nodes/edges with their time attributes. Pure printing logic is separate so it is unit-tested. |
-| `tests/test_scenario.py` | Scenario integrity, answer checking, result rendering, graph printing, and the dry run — all offline. |
-| `.env.example` | `LLM_API_KEY` (OpenAI by default) and the overrides for a local Ollama setup. |
+| [`scenario.py`](scenario.py) | The data: three dated `Session`s rendered as documents, four `Query`s with expected/rejected terms and the reason each one matters, `check_answer()` for scoring free-text answers. |
+| [`memory_demo.py`](memory_demo.py) | The Cognee pipeline (`add → cognify → memify → search`) and the three-way comparison with a PASS/FAIL scorecard. `--dry-run` prints documents, plan and queries without importing Cognee. |
+| [`inspect_graph.py`](inspect_graph.py) | Reads the graph back through Cognee's graph engine and prints matching nodes/edges with their time attributes. Pure printing logic is separate so it is unit-tested. |
+| [`tests/test_scenario.py`](tests/test_scenario.py) | Scenario integrity, answer checking, result rendering, graph printing, and the dry run — all offline. |
+| [`.env.example`](.env.example) | `LLM_API_KEY` (OpenAI by default) and the overrides for a local Ollama setup. |
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph IN[Dated conversations]
-        S1["2024-03-04<br/>loves steak - Prime and Ember<br/>peanut allergy"]
-        S2["2024-03-12<br/>doctor: cut red meat"]
-        S3["2024-03-20<br/>fully vegetarian"]
-    end
-    S1 & S2 & S3 --> ADD["cognee.add"]
-    ADD --> COG["cognee.cognify<br/>temporal_cognify=True"]
-    COG --> VEC[("vector store<br/>chunk + node embeddings")]
-    COG --> GRAPH[("knowledge graph<br/>Alex -loves-> steak - 03-04<br/>Alex -is-> vegetarian - 03-20")]
-    COG --> REL[("relational store<br/>documents - provenance")]
-    GRAPH --> MEM["cognee.memify<br/>enrichment"]
-    Q["query: dinner tonight?<br/>asked 2024-03-22"] --> CH["search CHUNKS<br/>similarity only"]
-    Q --> GC["search GRAPH_COMPLETION"]
-    Q --> TP["search TEMPORAL"]
-    VEC --> CH
-    VEC & GRAPH --> GC
-    GRAPH --> TP
-    CH -->|"steakhouse chunks"| OUT1["wrong: past preference"]
-    GC & TP -->|"vegetarian recommendation<br/>history retained"| OUT2["right: current state"]
-```
+![Temporal memory with Cognee · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
